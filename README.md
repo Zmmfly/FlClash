@@ -104,19 +104,8 @@ adb shell am start -a com.follow.fclash.action.TOGGLE
 
 ## Build from source
 
-Push a `v*` version tag or start a workflow manually in Actions to run tests or build packages.
-
-Run **Android APK** from the repository's Actions tab and download `fclash-arm64-unsigned.apk` from the run's
-artifacts. Sign it with your own keystore before installing. Run these commands with Android SDK Build Tools on
-your `PATH`. `apksigner` prompts for your keystore password.
-
-```bash
-zipalign -P 16 -f 4 fclash-arm64-unsigned.apk fclash-arm64-aligned.apk
-apksigner sign --ks my-release-key.p12 --out fclash-arm64.apk fclash-arm64-aligned.apk
-apksigner verify fclash-arm64.apk
-```
-
-Run **Linux DEB** from Actions to build and download the amd64 desktop `.deb`.
+Actions workflows run on `v*` tags or manual dispatch. **Linux DEB** builds an amd64 `.deb`. **Android APK** builds
+an unsigned ARM64 APK that you sign before installing. [APK signing guide](https://developer.android.com/tools/apksigner)
 
 You need [Flutter](https://docs.flutter.dev/get-started/install) 3.50 (release builds use 3.50.1),
 [Go](https://go.dev/dl/) 1.27 and [Rust](https://rustup.rs/) installed through rustup. Each platform builds on its own
@@ -136,7 +125,7 @@ Packages land in `dist/`. The Go core and the Rust libraries are compiled as par
 | Android | Android SDK with the NDK. Add `--arch arm64` to build a single ABI. |
 | Windows | GCC (MinGW-w64) for the core and [Inno Setup](https://jrsoftware.org/isinfo.php) 6 for the installer. |
 | macOS | Xcode and Node.js. The script installs `appdmg` through npm. |
-| Linux | Debian or Ubuntu. The script installs the required packages with apt. AppImage builds also download `appimagetool`. |
+| Linux | Debian or Ubuntu. The packager uses apt and fetches `appimagetool` for AppImage. |
 
 Run `dart run tool/package.dart --help` for the remaining options, such as `--targets` to build only some package formats or `--dry-run` to list the files a run would write.
 
