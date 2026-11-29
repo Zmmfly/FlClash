@@ -213,6 +213,86 @@ class Profiles extends _$Profiles {
 
   Profile labeled(Profile profile) => state.optimizeLabel(profile);
 
+  Future<void> addSocks5Chain({
+    required int entryProfileId,
+    required String entryGroupLabel,
+    required Map<String, dynamic> exitDefinition,
+  }) {
+    return _serial(
+      () => database.transaction(() async {
+        final source = await database.profilesDao.get(entryProfileId);
+        if (source == null || source.type == ProfileType.custom) {
+          throw MessageException(
+            currentAppLocalizations.socks5ChainInvalidEntry,
+          );
+        }
+        if (const {'default', 'GLOBAL'}.contains(source.realLabel)) {
+          throw MessageException(
+            currentAppLocalizations.invalidProxyProvider(source.realLabel),
+          );
+        }
+        final appProxies = await database.customProxiesDao.query().get();
+        final appProxyNames = {for (final proxy in appProxies) proxy.name};
+        final groupNames = await database.proxyGroupsDao.names().get();
+        final exitLabel = exitDefinition['name'] as String;
+        final exitName = uniqueLabelFor(
+          exitLabel,
+          fallback: 'SOCKS5',
+          taken: {...appProxyNames, ...groupNames}.contains,
+        );
+        final entryName = uniqueLabelFor(
+          entryGroupLabel,
+          fallback: 'Entry',
+          taken: {...appProxyNames, exitName, 'GLOBAL'}.contains,
+        );
+        final exit = CustomProxy.fromDefinition({
+          ...exitDefinition,
+          'name': exitName,
+        });
+        final chain = (await database.profilesDao.query().get()).optimizeLabel(
+          Profile.custom(
+            label: exitLabel,
+          ).copyWith(currentGroupName: entryName),
+        );
+        final entry = ProxyGroup(
+          id: snowflake.id,
+          profileId: chain.id,
+          name: entryName,
+          type: GroupType.Selector,
+          use: [source.realLabel],
+          emptyFallback: RuleTarget.REJECT.value,
+        );
+        // Both MATCH and global mode use the same exit.
+        final route = ProxyGroup(
+          id: snowflake.id,
+          profileId: chain.id,
+          name: 'GLOBAL',
+          type: GroupType.Selector,
+          proxies: [exit.name],
+          hidden: true,
+        );
+        await database.profiles.put(chain.toCompanion());
+        await database.customProxies.put(
+          exit.toCompanion(
+            indexing.generateKeyBetween(
+              appProxies.map((proxy) => proxy.order).nonNulls.lastOrNull,
+              null,
+            ),
+          ),
+        );
+        await database.batch(
+          (batch) =>
+              database.proxyGroupsDao.putAllWithBatch(batch, [entry, route]),
+        );
+        await database.proxyDialersDao.set(chain.id, exit.id, entry.name);
+        await database.rulesDao.putRule(
+          Rule.parse('MATCH,GLOBAL'),
+          profileId: chain.id,
+        );
+      }),
+    );
+  }
+
   /// A new provider label follows into custom profiles whatever path set it.
   void put(Profile profile) {
     final newProfile = labeled(profile);

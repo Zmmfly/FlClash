@@ -11,6 +11,8 @@ import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'socks5_chain.dart';
+
 /// The ways to add a profile, in a menu out of the control [builder] makes.
 class AddProfileMenu extends ConsumerWidget {
   const AddProfileMenu({super.key, required this.builder});
@@ -157,6 +159,14 @@ class AddProfileMenu extends ConsumerWidget {
             glyph: AppGlyphs.customize,
             label: appLocalizations.customProfile,
             onPressed: () => _toAddCustom(context, ref),
+          ),
+          PopupMenuItem(
+            glyph: AppGlyphs.link,
+            label: appLocalizations.socks5Chain,
+            onPressed: () => showFormSheet<void>(
+              context: context,
+              builder: (_) => const Socks5ChainForm(),
+            ),
           ),
         ],
       ),

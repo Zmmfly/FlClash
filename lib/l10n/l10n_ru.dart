@@ -1017,6 +1017,34 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dialerProxy => 'Прокси для подключения';
 
   @override
+  String get socks5Chain => 'Цепочка SOCKS5';
+
+  @override
+  String get socks5ChainEntry => 'Входной профиль';
+
+  @override
+  String get socks5ChainEntryGroup => 'Входной прокси';
+
+  @override
+  String get socks5ChainAddress => 'Адрес SOCKS5';
+
+  @override
+  String get socks5ChainNoProfiles =>
+      'Импортируйте подписку, файл профиля или ссылку на прокси для входа в цепочку.';
+
+  @override
+  String get socks5ChainInvalidEntry =>
+      'Выберите профиль, содержащий прокси-серверы.';
+
+  @override
+  String get socks5ChainInvalidAddress =>
+      'Укажите хост и порт или вставьте ссылку socks5://.';
+
+  @override
+  String get socks5ChainInvalidAuth =>
+      'Введите имя пользователя и пароль длиной до 255 байт каждый.';
+
+  @override
   String get writeToSystem => 'Записывать в систему';
 
   @override

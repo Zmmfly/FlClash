@@ -1030,6 +1030,34 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dialerProxy => 'Proxy de marcación';
 
   @override
+  String get socks5Chain => 'Cadena SOCKS5';
+
+  @override
+  String get socks5ChainEntry => 'Perfil de entrada';
+
+  @override
+  String get socks5ChainEntryGroup => 'Proxy de entrada';
+
+  @override
+  String get socks5ChainAddress => 'Dirección SOCKS5';
+
+  @override
+  String get socks5ChainNoProfiles =>
+      'Importa una suscripción, un archivo de perfil o un enlace de proxy para usarlo como entrada.';
+
+  @override
+  String get socks5ChainInvalidEntry =>
+      'Elige un perfil que contenga nodos proxy.';
+
+  @override
+  String get socks5ChainInvalidAddress =>
+      'Introduce un servidor y un puerto o pega un enlace socks5://.';
+
+  @override
+  String get socks5ChainInvalidAuth =>
+      'Introduce tanto el nombre de usuario como la contraseña, con un máximo de 255 bytes cada uno.';
+
+  @override
   String get writeToSystem => 'Escribir en el sistema';
 
   @override

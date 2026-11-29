@@ -19,6 +19,9 @@ class _RecordingProfilesAction extends ProfilesAction {
   final batches = <List<String>>[];
   final singles = <String>[];
   final ageSecretKeys = <String>[];
+  final chains =
+      <({int entryProfileId, Uri exit, String username, String password})>[];
+  MessageException? chainError;
 
   @override
   Future<void> addProfileFromLink(
@@ -33,6 +36,22 @@ class _RecordingProfilesAction extends ProfilesAction {
   @override
   Future<void> addProfilesFromLinks(List<String> links) async =>
       batches.add(links);
+
+  @override
+  Future<void> addSocks5Chain({
+    required int entryProfileId,
+    required Uri exit,
+    required String username,
+    required String password,
+  }) async {
+    chains.add((
+      entryProfileId: entryProfileId,
+      exit: exit,
+      username: username,
+      password: password,
+    ));
+    if (chainError case final error?) throw error;
+  }
 }
 
 Finder _field(String title) => find.descendant(
@@ -85,7 +104,7 @@ Future<void> _openMenu(WidgetTester tester, ProviderContainer container) async {
 }
 
 void main() {
-  testWidgets('offers the QR code, file, link, and custom entries', (
+  testWidgets('offers import, custom, and SOCKS5 chain entries', (
     tester,
   ) async {
     final container = _containerFor(tester);
@@ -97,7 +116,142 @@ void main() {
     expect(find.text(l10n.file), findsOne);
     expect(find.text(l10n.link), findsOne);
     expect(find.text(l10n.customProfile), findsOne);
+    expect(find.text(l10n.socks5Chain), findsOne);
     expect(tester.takeException(), null);
+  });
+
+  testWidgets('creates a chain from a chosen profile and a pasted SOCKS link', (
+    tester,
+  ) async {
+    final action = _RecordingProfilesAction();
+    final subscription = Profile.normal(
+      label: 'Subscription',
+      url: 'https://example.com/sub',
+    );
+    final local = Profile.normal(label: 'Local proxy');
+    final container = _containerFor(
+      tester,
+      profilesAction: action,
+      profiles: [
+        subscription,
+        local,
+        Profile.custom(label: 'Custom configuration'),
+      ],
+    );
+    await _openMenu(tester, container);
+
+    final l10n = currentAppLocalizations;
+    await tester.tap(find.text(l10n.socks5Chain));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FormRow, l10n.socks5ChainEntry));
+    await tester.pumpAndSettle();
+    expect(find.text('Custom configuration'), findsNothing);
+    await tester.tap(find.text(local.label));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      _field(l10n.socks5ChainAddress),
+      'socks5://alice:p%40ss@[2001:db8::1]:1080#Office',
+    );
+    await tester.pump();
+    expect(find.text('[2001:db8::1]:1080'), findsOne);
+    expect(find.text('alice'), findsOne);
+    expect(
+      tester
+          .widget<EditableText>(
+            find.descendant(
+              of: _field(l10n.password),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .obscureText,
+      isTrue,
+    );
+    await tester.tap(find.text(l10n.create));
+    await tester.pumpAndSettle();
+
+    expect(action.chains, [
+      (
+        entryProfileId: local.id,
+        exit: Uri.parse('socks5://[2001:db8::1]:1080'),
+        username: 'alice',
+        password: 'p@ss',
+      ),
+    ]);
+    expect(find.text(l10n.socks5Chain), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('keeps the form open after invalid input or a failed save', (
+    tester,
+  ) async {
+    final action = _RecordingProfilesAction();
+    const entry = Profile(
+      id: 1,
+      label: 'Entry',
+      autoUpdateDuration: Duration.zero,
+    );
+    final container = _containerFor(
+      tester,
+      profilesAction: action,
+      profiles: [entry],
+    );
+    await _openMenu(tester, container);
+    final l10n = currentAppLocalizations;
+    await tester.tap(find.text(l10n.socks5Chain));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      _field(l10n.socks5ChainAddress),
+      'example.com:65536',
+    );
+    await tester.tap(find.text(l10n.create));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.socks5ChainInvalidAddress), findsOne);
+    expect(action.chains, isEmpty);
+
+    await tester.enterText(_field(l10n.socks5ChainAddress), 'example.com:1080');
+    await tester.enterText(_field(l10n.username), 'alice');
+    await tester.tap(find.text(l10n.create));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.socks5ChainInvalidAuth), findsOne);
+    expect(action.chains, isEmpty);
+
+    await tester.enterText(_field(l10n.username), '');
+    action.chainError = MessageException(l10n.socks5ChainInvalidEntry);
+    await tester.tap(find.text(l10n.create));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.socks5ChainInvalidEntry), findsOne);
+    expect(action.chains.single.entryProfileId, entry.id);
+
+    action.chainError = null;
+    await tester.tap(find.text(l10n.create));
+    await tester.pumpAndSettle();
+    expect(action.chains, hasLength(2));
+    expect(find.text(l10n.socks5Chain), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a chain form with no entry profiles can be cancelled', (
+    tester,
+  ) async {
+    final action = _RecordingProfilesAction();
+    final container = _containerFor(
+      tester,
+      profilesAction: action,
+      profiles: [Profile.custom(label: 'Custom configuration')],
+    );
+    await _openMenu(tester, container);
+    final l10n = currentAppLocalizations;
+    await tester.tap(find.text(l10n.socks5Chain));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.socks5ChainNoProfiles), findsOne);
+    await tester.tap(find.text(l10n.cancel));
+    await tester.pumpAndSettle();
+
+    expect(action.chains, isEmpty);
+    expect(find.text(l10n.socks5Chain), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a batch link import skips existing profiles and adds the rest', (

@@ -988,6 +988,33 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dialerProxy => 'ダイヤラープロキシ';
 
   @override
+  String get socks5Chain => 'SOCKS5 チェーン';
+
+  @override
+  String get socks5ChainEntry => '経由元プロファイル';
+
+  @override
+  String get socks5ChainEntryGroup => '経由元プロキシ';
+
+  @override
+  String get socks5ChainAddress => 'SOCKS5 アドレス';
+
+  @override
+  String get socks5ChainNoProfiles =>
+      '経由元にするサブスクリプション、プロファイルファイル、またはプロキシリンクをインポートしてください。';
+
+  @override
+  String get socks5ChainInvalidEntry => 'プロキシノードが含まれるプロファイルを選択してください。';
+
+  @override
+  String get socks5ChainInvalidAddress =>
+      'ホストとポートを入力するか、socks5:// リンクを貼り付けてください。';
+
+  @override
+  String get socks5ChainInvalidAuth =>
+      'ユーザー名とパスワードを両方入力してください。各項目は最大 255 バイトです。';
+
+  @override
   String get writeToSystem => 'システムに書き込む';
 
   @override

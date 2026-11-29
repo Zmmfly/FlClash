@@ -231,6 +231,40 @@ class ProfilesAction extends _$ProfilesAction {
     return profile.id;
   }
 
+  Future<void> addSocks5Chain({
+    required int entryProfileId,
+    required Uri exit,
+    required String username,
+    required String password,
+  }) async {
+    final l = currentAppLocalizations;
+    final Map<String, dynamic> outbounds;
+    try {
+      outbounds = await _core.getProfileOutbounds(entryProfileId);
+    } on Exception {
+      throw MessageException(l.socks5ChainInvalidEntry);
+    }
+    final proxies = outbounds['proxies'];
+    if (proxies is! List || proxies.isEmpty) {
+      throw MessageException(l.socks5ChainInvalidEntry);
+    }
+    final address = exit.replace(userInfo: '').authority;
+    await ref
+        .read(profilesProvider.notifier)
+        .addSocks5Chain(
+          entryProfileId: entryProfileId,
+          entryGroupLabel: l.socks5ChainEntryGroup,
+          exitDefinition: {
+            'name': 'SOCKS5 $address',
+            'type': 'socks5',
+            'server': exit.host,
+            'port': exit.port,
+            if (username.isNotEmpty) 'username': username,
+            if (password.isNotEmpty) 'password': password,
+          },
+        );
+  }
+
   void touchProfile(int id) {
     final profile = ref.read(profilesProvider).getProfile(id);
     if (profile == null) return;

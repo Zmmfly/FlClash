@@ -1017,6 +1017,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dialerProxy => 'Dialer proxy';
 
   @override
+  String get socks5Chain => 'SOCKS5 chain';
+
+  @override
+  String get socks5ChainEntry => 'Entry profile';
+
+  @override
+  String get socks5ChainEntryGroup => 'Entry proxy';
+
+  @override
+  String get socks5ChainAddress => 'SOCKS5 address';
+
+  @override
+  String get socks5ChainNoProfiles =>
+      'Import a subscription, profile file, or proxy link to use as the entry.';
+
+  @override
+  String get socks5ChainInvalidEntry =>
+      'Choose a profile that contains proxy nodes.';
+
+  @override
+  String get socks5ChainInvalidAddress =>
+      'Enter a host and port or a socks5:// link.';
+
+  @override
+  String get socks5ChainInvalidAuth =>
+      'Enter both a username and a password, up to 255 bytes each.';
+
+  @override
   String get writeToSystem => 'Write to system';
 
   @override

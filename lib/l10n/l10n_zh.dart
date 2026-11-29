@@ -984,6 +984,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dialerProxy => '拨号代理';
 
   @override
+  String get socks5Chain => 'SOCKS5 链式代理';
+
+  @override
+  String get socks5ChainEntry => '入口配置';
+
+  @override
+  String get socks5ChainEntryGroup => '入口代理';
+
+  @override
+  String get socks5ChainAddress => 'SOCKS5 地址';
+
+  @override
+  String get socks5ChainNoProfiles => '请先导入订阅、配置文件或代理链接作为入口。';
+
+  @override
+  String get socks5ChainInvalidEntry => '请选择包含代理节点的配置。';
+
+  @override
+  String get socks5ChainInvalidAddress => '请输入主机和端口，或粘贴 socks5:// 链接。';
+
+  @override
+  String get socks5ChainInvalidAuth => '请同时填写用户名和密码，每项最多 255 字节。';
+
+  @override
   String get writeToSystem => '写入系统';
 
   @override

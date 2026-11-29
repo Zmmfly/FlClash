@@ -2010,6 +2010,54 @@ abstract class AppLocalizations {
   /// **'Dialer proxy'**
   String get dialerProxy;
 
+  /// No description provided for @socks5Chain.
+  ///
+  /// In en, this message translates to:
+  /// **'SOCKS5 chain'**
+  String get socks5Chain;
+
+  /// No description provided for @socks5ChainEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry profile'**
+  String get socks5ChainEntry;
+
+  /// No description provided for @socks5ChainEntryGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry proxy'**
+  String get socks5ChainEntryGroup;
+
+  /// No description provided for @socks5ChainAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'SOCKS5 address'**
+  String get socks5ChainAddress;
+
+  /// No description provided for @socks5ChainNoProfiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a subscription, profile file, or proxy link to use as the entry.'**
+  String get socks5ChainNoProfiles;
+
+  /// No description provided for @socks5ChainInvalidEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a profile that contains proxy nodes.'**
+  String get socks5ChainInvalidEntry;
+
+  /// No description provided for @socks5ChainInvalidAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a host and port or a socks5:// link.'**
+  String get socks5ChainInvalidAddress;
+
+  /// No description provided for @socks5ChainInvalidAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter both a username and a password, up to 255 bytes each.'**
+  String get socks5ChainInvalidAuth;
+
   /// No description provided for @writeToSystem.
   ///
   /// In en, this message translates to:

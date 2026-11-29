@@ -988,6 +988,32 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dialerProxy => '다이얼러 프록시';
 
   @override
+  String get socks5Chain => 'SOCKS5 체인';
+
+  @override
+  String get socks5ChainEntry => '진입 프로필';
+
+  @override
+  String get socks5ChainEntryGroup => '진입 프록시';
+
+  @override
+  String get socks5ChainAddress => 'SOCKS5 주소';
+
+  @override
+  String get socks5ChainNoProfiles => '진입점으로 사용할 구독, 프로필 파일 또는 프록시 링크를 가져오세요.';
+
+  @override
+  String get socks5ChainInvalidEntry => '프록시 노드가 포함된 프로필을 선택하세요.';
+
+  @override
+  String get socks5ChainInvalidAddress =>
+      '호스트와 포트를 입력하거나 socks5:// 링크를 붙여넣으세요.';
+
+  @override
+  String get socks5ChainInvalidAuth =>
+      '사용자 이름과 비밀번호를 모두 입력하세요. 각각 최대 255바이트입니다.';
+
+  @override
   String get writeToSystem => '시스템에 기록';
 
   @override
