@@ -1,0 +1,86 @@
+name: Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: '3.50.1'
+  GO_VERSION: '1.27.1'
+  NDK_VERSION: r28c
+  ANDROID_BUILD_TOOLS: '37.0.0'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: core/go.sum
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - uses: nttld/setup-ndk@v1
+        id: ndk
+        with:
+          ndk-version: ${{ env.NDK_VERSION }}
+          link-to-sdk: true
+
+      - name: Install Android SDK packages
+        run: >-
+          sdkmanager --install "platforms;android-35" "platforms;android-36"
+          "platforms;android-37.0" "build-tools;$ANDROID_BUILD_TOOLS" "cmake;3.22.1"
+
+      - name: Install the Android Rust target
+        working-directory: plugins/rust_api/rust
+        run: rustup target add aarch64-linux-android
+
+      - name: Build the unsigned APK
+        env:
+          ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+          ORG_GRADLE_PROJECT_fclashUnsignedRelease: 'true'
+        run: |
+          set -euo pipefail
+          flutter pub get
+          flutter build apk --release --no-pub --split-per-abi --target-platform android-arm64 --dart-define=APP_ENV=stable
+          apk=build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          tools="$ANDROID_HOME/build-tools/$ANDROID_BUILD_TOOLS"
+          badging=$("$tools/aapt" dump badging "$apk")
+          app_id=$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" <<< "$badging")
+          if [[ "$app_id" != com.follow.fclash ]]; then
+            echo "::error::Unexpected Android application ID: $app_id"
+            exit 1
+          fi
+          abi=$(sed -n 's/^native-code: //p' <<< "$badging")
+          if [[ "$abi" != "'arm64-v8a'" ]]; then
+            echo "::error::Unexpected APK native ABIs: $abi"
+            exit 1
+          fi
+          if "$tools/apksigner" verify "$apk" >/dev/null 2>&1; then
+            echo "::error::Expected an unsigned APK"
+            exit 1
+          fi
+          cp "$apk" fclash-arm64-unsigned.apk
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fclash-arm64-unsigned
+          path: fclash-arm64-unsigned.apk
+          if-no-files-found: error

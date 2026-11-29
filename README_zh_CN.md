@@ -84,18 +84,27 @@ clash://install-config?url=<经过 URL 编码的订阅链接>
 **Android 自动化。** Tasker、MacroDroid 等应用可以用下面的 Action 启动 Activity，从而启动、停止或切换代理：
 
 ```text
-com.follow.clash.action.START
-com.follow.clash.action.STOP
-com.follow.clash.action.TOGGLE
+com.follow.fclash.action.START
+com.follow.fclash.action.STOP
+com.follow.fclash.action.TOGGLE
 ```
 
 在电脑上也可以通过 adb 触发：
 
 ```bash
-adb shell am start -a com.follow.clash.action.TOGGLE
+adb shell am start -a com.follow.fclash.action.TOGGLE
 ```
 
 ## 从源码构建
+
+在仓库的 Actions 页面手动运行 **Android APK**，从运行产物下载 `fclash-arm64-unsigned.apk`。安装前需要用
+自己的 keystore 签名。把 Android SDK Build Tools 加入 `PATH` 后执行以下命令，`apksigner` 会在终端提示输入密码。
+
+```bash
+zipalign -P 16 -f 4 fclash-arm64-unsigned.apk fclash-arm64-aligned.apk
+apksigner sign --ks my-release-key.p12 --out fclash-arm64.apk fclash-arm64-aligned.apk
+apksigner verify fclash-arm64.apk
+```
 
 需要 [Flutter](https://docs.flutter.dev/get-started/install) 3.50（正式版构建使用 3.50.1）、[Go](https://go.dev/dl/) 1.27，
 以及通过 rustup 安装的 [Rust](https://rustup.rs/)。桌面端需要在对应系统上构建，Android 在任意系统上都能构建。

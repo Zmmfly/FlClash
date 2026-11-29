@@ -17,6 +17,7 @@ val releaseStoreFile = file("keystore.jks")
 val releaseStorePassword = localProperties.getProperty("storePassword")
 val releaseKeyAlias = localProperties.getProperty("keyAlias")
 val releaseKeyPassword = localProperties.getProperty("keyPassword")
+val unsignedRelease = providers.gradleProperty("fclashUnsignedRelease").orNull == "true"
 val hasReleaseSigning = releaseStoreFile.exists() &&
     releaseStorePassword != null &&
     releaseKeyAlias != null &&
@@ -33,7 +34,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.follow.clash"
+        applicationId = "com.follow.fclash"
         minSdk = flutter.minSdkVersion
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = flutter.versionCode
@@ -66,11 +67,13 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            if (hasReleaseSigning) {
-                signingConfig = signingConfigs.getByName("release")
-            } else {
-                signingConfig = signingConfigs.getByName("debug")
-                applicationIdSuffix = ".dev"
+            when {
+                unsignedRelease -> signingConfig = null
+                hasReleaseSigning -> signingConfig = signingConfigs.getByName("release")
+                else -> {
+                    signingConfig = signingConfigs.getByName("debug")
+                    applicationIdSuffix = ".dev"
+                }
             }
 
             proguardFiles(

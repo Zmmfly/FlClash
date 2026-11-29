@@ -91,18 +91,28 @@ clash://install-config?url=<URL-encoded subscription link>
 activity with one of these actions:
 
 ```text
-com.follow.clash.action.START
-com.follow.clash.action.STOP
-com.follow.clash.action.TOGGLE
+com.follow.fclash.action.START
+com.follow.fclash.action.STOP
+com.follow.fclash.action.TOGGLE
 ```
 
 From a computer, the same works over adb:
 
 ```bash
-adb shell am start -a com.follow.clash.action.TOGGLE
+adb shell am start -a com.follow.fclash.action.TOGGLE
 ```
 
 ## Build from source
+
+Run **Android APK** from the repository's Actions tab and download `fclash-arm64-unsigned.apk` from the run's
+artifacts. Sign it with your own keystore before installing. Run these commands with Android SDK Build Tools on
+your `PATH`. `apksigner` prompts for your keystore password.
+
+```bash
+zipalign -P 16 -f 4 fclash-arm64-unsigned.apk fclash-arm64-aligned.apk
+apksigner sign --ks my-release-key.p12 --out fclash-arm64.apk fclash-arm64-aligned.apk
+apksigner verify fclash-arm64.apk
+```
 
 You need [Flutter](https://docs.flutter.dev/get-started/install) 3.50 (release builds use 3.50.1),
 [Go](https://go.dev/dl/) 1.27 and [Rust](https://rustup.rs/) installed through rustup. Each platform builds on its own
