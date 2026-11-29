@@ -97,6 +97,8 @@ adb shell am start -a com.follow.fclash.action.TOGGLE
 
 ## 从源码构建
 
+推送 `v*` 版本标签或在 Actions 页面手动运行，均可触发测试和打包工作流。
+
 在仓库的 Actions 页面手动运行 **Android APK**，从运行产物下载 `fclash-arm64-unsigned.apk`。安装前需要用
 自己的 keystore 签名。把 Android SDK Build Tools 加入 `PATH` 后执行以下命令，`apksigner` 会在终端提示输入密码。
 

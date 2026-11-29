@@ -205,7 +205,7 @@ directory, which is also what CI runs; `tool/check_plugins.sh` does not descend 
 `.github/ISSUE_TEMPLATE/`; no workflow runs it, so run it after changing the script or a form.
 
 Upstream CI compiles native plugin code under `plugins/*/{linux,macos,windows}` with `flutter build <platform> --debug`
-in the `desktop` job on branch pushes and with the release matrix on tags. `tool/check_plugins.sh` analyzes and tests
+in the `desktop` job on manual runs and with the release matrix on tags. `tool/check_plugins.sh` analyzes and tests
 the Dart side.
 
 Root `flutter test` only discovers the root package's `test/` directory by default. Include bundled plugin Dart tests by passing paths explicitly, or run `flutter test` from that plugin package directory, or run `bash tool/check_plugins.sh` to analyze and test every plugin package the way CI does. Native plugin tests under platform folders are not run by `flutter test`.
@@ -506,8 +506,8 @@ release matrix in `build.yaml`, so a renamed artifact needs the same change in `
 
 ## Verify
 
-In the public repository every branch push runs the `dart` job; in the private
-`origin` every check job runs only when started by hand (`workflow_dispatch`).
+In public repositories, the test jobs run on `v*` tag pushes and manual dispatches. Private copies run the test jobs
+on manual dispatches.
 The `dart` job performs these root-package checks in order:
 
 ```bash
@@ -533,10 +533,11 @@ directories: `plugins` (local Flutter packages and the setup build tool), `go`
 (the Core wrapper, plus a vet of the Android files), `android` (JVM unit tests
 for `:common`, `:service` and `:app`, with the Flutter compile tasks excluded
 and the gomobile AAR built for one ABI), `rust` (both crates), and a
-Windows runner for the helper's `windows-service` feature. Upstream branch pushes also run
+Windows runner for the helper's `windows-service` feature. Manual upstream runs also run
 `desktop` to compile a debug build per desktop platform. On an upstream tag, the release
 matrix compiles that native code alongside the checks. `upload` publishes once every
-release build and check passes. The manual `Android APK` workflow builds an unsigned ARM64 APK.
+release build and check passes. On `v*` tag pushes and manual runs, `Android APK` builds an unsigned ARM64 APK and
+`Linux DEB` builds an amd64 desktop `.deb`.
 
 `bash tool/check_plugins.sh` is that plugin gate, and CI runs the same script.
 It discovers every `plugins/*/pubspec.yaml`, analyzes each package, and runs

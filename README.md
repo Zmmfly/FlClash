@@ -104,6 +104,8 @@ adb shell am start -a com.follow.fclash.action.TOGGLE
 
 ## Build from source
 
+Push a `v*` version tag or start a workflow manually in Actions to run tests or build packages.
+
 Run **Android APK** from the repository's Actions tab and download `fclash-arm64-unsigned.apk` from the run's
 artifacts. Sign it with your own keystore before installing. Run these commands with Android SDK Build Tools on
 your `PATH`. `apksigner` prompts for your keystore password.
