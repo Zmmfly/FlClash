@@ -516,7 +516,7 @@ flutter pub get
 dart format --output=none --set-exit-if-changed lib test tool plugins
 flutter analyze --no-fatal-infos
 bash tool/strip_check.sh              # make strip-check
-dart run tool/changelog.dart verify   # main and tags only
+dart run tool/changelog.dart verify   # upstream main and tags only
 dart run tool/test.dart -- --reporter expanded --coverage
 dart run tool/check_coverage.dart coverage/lcov.info 75
 ```
