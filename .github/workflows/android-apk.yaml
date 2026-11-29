@@ -45,7 +45,8 @@ jobs:
 
       - name: Install Android SDK packages
         run: >-
-          sdkmanager --install "platforms;android-35" "platforms;android-36"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install
+          "platforms;android-35" "platforms;android-36"
           "platforms;android-37.0" "build-tools;$ANDROID_BUILD_TOOLS" "cmake;3.22.1"
 
       - name: Install the Android Rust target
