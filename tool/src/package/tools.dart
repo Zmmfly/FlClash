@@ -21,7 +21,11 @@ String appImageToolArch(ReleaseArch arch) {
 
 /// Installs the native packaging tools a host is missing; CI runners start
 /// without them.
-Future<void> ensurePackagingTools(ReleaseOs os, ReleaseArch arch) async {
+Future<void> ensurePackagingTools(
+  ReleaseOs os,
+  ReleaseArch arch, {
+  required List<String> targets,
+}) async {
   switch (os) {
     case ReleaseOs.macos:
       if (await _hasCommand('appdmg')) return;
@@ -31,18 +35,11 @@ Future<void> ensurePackagingTools(ReleaseOs os, ReleaseArch arch) async {
         'appdmg',
       ]).run(verbose: true);
     case ReleaseOs.linux:
-      await _ensureLinuxTools(arch);
+      await _ensureLinuxTools(arch, targets);
     case ReleaseOs.windows || ReleaseOs.android:
       return;
   }
 }
-
-const _linuxPackages = [
-  ['ninja-build', 'libgtk-3-dev'],
-  ['libsecret-1-dev'],
-  ['rpm', 'patchelf'],
-  ['libfuse2'],
-];
 
 /// Ubuntu 24.04 ships libfuse2 under its time64 name, which `dpkg -s libfuse2`
 /// cannot see.
@@ -61,9 +58,16 @@ Future<bool> _isDebianPackageInstalled(String package) async {
   return false;
 }
 
-Future<void> _ensureLinuxTools(ReleaseArch arch) async {
+Future<void> _ensureLinuxTools(ReleaseArch arch, List<String> targets) async {
+  final buildAppImage = targets.contains('appimage');
+  final packages = [
+    ['ninja-build', 'libgtk-3-dev'],
+    ['libsecret-1-dev'],
+    if (targets.contains('rpm')) ['rpm', 'patchelf'],
+    if (buildAppImage) ['libfuse2'],
+  ];
   final missing = <List<String>>[];
-  for (final group in _linuxPackages) {
+  for (final group in packages) {
     final absent = [
       for (final package in group)
         if (!await _isDebianPackageInstalled(package)) package,
@@ -81,7 +85,7 @@ Future<void> _ensureLinuxTools(ReleaseArch arch) async {
       }
     }
   }
-  if (await _hasCommand('appimagetool')) return;
+  if (!buildAppImage || await _hasCommand('appimagetool')) return;
   const appimagetool = '/usr/local/bin/appimagetool';
   await _sudo([
     'wget',

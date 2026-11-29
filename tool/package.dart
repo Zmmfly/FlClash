@@ -162,6 +162,7 @@ List<Step> planBuild(
   PackageContext context, {
   required String env,
   String? tag,
+  required List<String> targets,
   required List<ReleaseArch> androidArches,
   required bool verbose,
 }) {
@@ -171,7 +172,7 @@ List<Step> planBuild(
       File(context.path('env.json')).writeAsStringSync(jsonEncode(defines));
     }),
     Task('install the packaging tools ${context.os.name} is missing', () {
-      return ensurePackagingTools(context.os, context.arch);
+      return ensurePackagingTools(context.os, context.arch, targets: targets);
     }),
     Task('create ${context.outputDirectory}', () async {
       Directory(context.outputDirectory).createSync(recursive: true);
@@ -292,6 +293,7 @@ Future<int> _package(ArgResults results) async {
       context,
       env: env,
       tag: resolved.tag,
+      targets: targets,
       androidArches: androidArches,
       verbose: verbose,
     ),

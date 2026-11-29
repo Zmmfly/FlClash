@@ -106,6 +106,8 @@ apksigner sign --ks my-release-key.p12 --out fclash-arm64.apk fclash-arm64-align
 apksigner verify fclash-arm64.apk
 ```
 
+在 Actions 页面手动运行 **Linux DEB**，即可构建并下载 amd64 桌面安装包 `.deb`。
+
 需要 [Flutter](https://docs.flutter.dev/get-started/install) 3.50（正式版构建使用 3.50.1）、[Go](https://go.dev/dl/) 1.27，
 以及通过 rustup 安装的 [Rust](https://rustup.rs/)。桌面端需要在对应系统上构建，Android 在任意系统上都能构建。
 
@@ -123,7 +125,7 @@ dart run tool/package.dart android   # 或 windows、macos、linux
 | Android | 带 NDK 的 Android SDK。加上 `--arch arm64` 可以只构建单个 ABI。 |
 | Windows | 编译内核用的 GCC（MinGW-w64），以及打包安装程序用的 [Inno Setup](https://jrsoftware.org/isinfo.php) 6。 |
 | macOS | Xcode 与 Node.js。脚本会通过 npm 安装 `appdmg`。 |
-| Linux | Debian 或 Ubuntu。脚本会用 apt 安装构建所需的软件包，并下载 `appimagetool`。 |
+| Linux | Debian 或 Ubuntu。脚本会用 apt 安装所需的软件包。构建 AppImage 时还会下载 `appimagetool`。 |
 
 其余选项可以运行 `dart run tool/package.dart --help` 查看，例如用 `--targets` 只构建部分安装包格式，用 `--dry-run` 列出这次会生成的文件。
 

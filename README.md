@@ -114,6 +114,8 @@ apksigner sign --ks my-release-key.p12 --out fclash-arm64.apk fclash-arm64-align
 apksigner verify fclash-arm64.apk
 ```
 
+Run **Linux DEB** from Actions to build and download the amd64 desktop `.deb`.
+
 You need [Flutter](https://docs.flutter.dev/get-started/install) 3.50 (release builds use 3.50.1),
 [Go](https://go.dev/dl/) 1.27 and [Rust](https://rustup.rs/) installed through rustup. Each platform builds on its own
 host, except Android, which builds anywhere.
@@ -132,7 +134,7 @@ Packages land in `dist/`. The Go core and the Rust libraries are compiled as par
 | Android | Android SDK with the NDK. Add `--arch arm64` to build a single ABI. |
 | Windows | GCC (MinGW-w64) for the core and [Inno Setup](https://jrsoftware.org/isinfo.php) 6 for the installer. |
 | macOS | Xcode and Node.js. The script installs `appdmg` through npm. |
-| Linux | Debian or Ubuntu. The script installs the build packages with apt and downloads `appimagetool`. |
+| Linux | Debian or Ubuntu. The script installs the required packages with apt. AppImage builds also download `appimagetool`. |
 
 Run `dart run tool/package.dart --help` for the remaining options, such as `--targets` to build only some package formats or `--dry-run` to list the files a run would write.
 
