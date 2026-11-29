@@ -6,14 +6,15 @@ import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/profiles/add.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:prism_ui/prism_ui.dart';
 
+import '../helpers/host_scaffold.dart';
 import '../helpers/test_app.dart';
 import '../helpers/test_profiles.dart';
-import '../helpers/host_scaffold.dart';
-import 'package:prism_ui/prism_ui.dart';
 
 class _RecordingProfilesAction extends ProfilesAction {
   final batches = <List<String>>[];
@@ -59,12 +60,24 @@ Finder _field(String title) => find.descendant(
   matching: find.byType(TextFormField),
 );
 
+void _mockClipboard(WidgetTester tester, String? Function() read) {
+  final messenger = tester.binding.defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+    if (call.method != 'Clipboard.getData') return null;
+    final text = read();
+    return text == null ? null : {'text': text};
+  });
+  addTearDown(
+    () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+  );
+}
+
 ProviderContainer _containerFor(
   WidgetTester tester, {
   ProfilesAction? profilesAction,
   List<Profile> profiles = const [],
+  Size size = const Size(1400, 1000),
 }) {
-  const size = Size(1400, 1000);
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
@@ -120,6 +133,29 @@ void main() {
     expect(tester.takeException(), null);
   });
 
+  testWidgets('the entry row clears the form header on mobile', (tester) async {
+    final container = _containerFor(
+      tester,
+      size: const Size(390, 844),
+      profiles: [Profile.normal(label: 'Entry')],
+    );
+    await _openMenu(tester, container);
+    final l10n = currentAppLocalizations;
+    await tester.tap(find.text(l10n.socks5Chain));
+    await tester.pumpAndSettle();
+
+    final header = find.descendant(
+      of: find.byType(FormPage),
+      matching: find.byType(ScaffoldBar),
+    );
+    final entry = find.widgetWithText(FormRow, l10n.socks5ChainEntry);
+    expect(
+      tester.getTopLeft(entry).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(header).dy),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('creates a chain from a chosen profile and a pasted SOCKS link', (
     tester,
   ) async {
@@ -149,10 +185,19 @@ void main() {
     await tester.tap(find.text(local.label));
     await tester.pumpAndSettle();
 
-    await tester.enterText(
-      _field(l10n.socks5ChainAddress),
-      'socks5://alice:p%40ss@[2001:db8::1]:1080#Office',
+    _mockClipboard(
+      tester,
+      () => 'socks5://alice:p%40ss@[2001:db8::1]:1080#Office',
     );
+    final address = _field(l10n.socks5ChainAddress);
+    await tester.showKeyboard(address);
+    final editable = find.descendant(
+      of: address,
+      matching: find.byType(EditableText),
+    );
+    await tester
+        .state<EditableTextState>(editable)
+        .pasteText(SelectionChangedCause.toolbar);
     await tester.pump();
     expect(find.text('[2001:db8::1]:1080'), findsOne);
     expect(find.text('alice'), findsOne);
@@ -179,6 +224,63 @@ void main() {
       ),
     ]);
     expect(find.text(l10n.socks5Chain), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the paste button replaces the endpoint from a SOCKS5h link', (
+    tester,
+  ) async {
+    final action = _RecordingProfilesAction();
+    final entry = Profile.normal(label: 'Entry');
+    final container = _containerFor(
+      tester,
+      size: const Size(390, 844),
+      profilesAction: action,
+      profiles: [entry],
+    );
+    await _openMenu(tester, container);
+    final l10n = currentAppLocalizations;
+    await tester.tap(find.text(l10n.socks5Chain));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      _field(l10n.socks5ChainAddress),
+      'old.example.com:1080',
+    );
+
+    var clipboard = 'https://example.com:1080';
+    var clipboardUnavailable = true;
+    _mockClipboard(tester, () {
+      if (clipboardUnavailable) throw PlatformException(code: 'unavailable');
+      return clipboard;
+    });
+    final paste = find.byTooltip(l10n.paste);
+    await tester.tap(paste);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.socks5ChainInvalidAddress), findsOne);
+
+    clipboardUnavailable = false;
+    await tester.tap(paste);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.socks5ChainInvalidAddress), findsOne);
+    expect(find.text('old.example.com:1080'), findsOne);
+
+    clipboard = ' socks5h://alice:p%3Ass@exit.example.com:2080\n';
+    await tester.tap(paste);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.socks5ChainInvalidAddress), findsNothing);
+    expect(find.text('exit.example.com:2080'), findsOne);
+    expect(find.text('alice'), findsOne);
+    await tester.tap(find.byTooltip(l10n.create));
+    await tester.pumpAndSettle();
+
+    expect(action.chains, [
+      (
+        entryProfileId: entry.id,
+        exit: Uri.parse('socks5://exit.example.com:2080'),
+        username: 'alice',
+        password: 'p:ss',
+      ),
+    ]);
     expect(tester.takeException(), isNull);
   });
 
